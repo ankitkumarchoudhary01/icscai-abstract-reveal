@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 
@@ -19,8 +20,13 @@ export default function App() {
   const [showPDF, setShowPDF] = useState(false);
 
   const [numPages, setNumPages] = useState(null);
-  const [pageNumber, setPageNumber] = useState(1);
   const [pdfError, setPdfError] = useState("");
+
+  // PDF zoom
+  const [zoom, setZoom] = useState(0.6);
+
+  // PDF responsive width
+  const [pageWidth, setPageWidth] = useState(800);
 
   const contentRef = useRef(null);
   const headingRef = useRef(null);
@@ -29,11 +35,10 @@ export default function App() {
   const stageRef = useRef(null);
   const pdfContainerRef = useRef(null);
 
-  // Local PDF asset avoids Google Drive CORS, consent, and blocked download issues.
+  // Local PDF asset
   const PDF_URL = "/icscai-2026.pdf";
 
-  const [pageWidth, setPageWidth] = useState(800);
-
+  // Open curtains
   const handleOpenCurtains = useCallback(() => {
     if (opening || opened) return;
     setOpening(true);
@@ -136,7 +141,8 @@ export default function App() {
     if (showPDF) return;
 
     setPdfError("");
-    setPageNumber(1);
+    setNumPages(null);
+    setZoom(0.6);
     setShowPDF(true);
   };
 
@@ -149,9 +155,25 @@ export default function App() {
   // PDF loading error
   const onDocumentLoadError = (error) => {
     console.error("PDF loading error:", error);
+
     setPdfError(
       "Unable to load the PDF. Please verify that public/icscai-2026.pdf exists and is a valid PDF file."
     );
+  };
+
+  // Zoom in
+  const handleZoomIn = () => {
+    setZoom((prev) => Math.min(prev + 0.1, 2.5));
+  };
+
+  // Zoom out
+  const handleZoomOut = () => {
+    setZoom((prev) => Math.max(prev - 0.1, 0.5));
+  };
+
+  // Reset zoom
+  const handleZoomReset = () => {
+    setZoom(1);
   };
 
   // Responsive PDF width
@@ -269,7 +291,7 @@ export default function App() {
 
           <p className="mt-6 text-xl md:text-3xl tracking-[2px]
             text-[#e5c47f]">
-            Extract Revealing Ceremony
+            Abstract Revealing Ceremony
           </p>
 
           <div className="mx-auto my-8 h-px w-28
@@ -294,6 +316,7 @@ export default function App() {
           >
             REVEAL NOW <span className="ml-3">→</span>
           </button>
+
         </div>
       </section>
 
@@ -347,34 +370,56 @@ export default function App() {
           </header>
 
           {/* PDF Toolbar */}
-          <div className="flex items-center justify-center gap-4
+          <div className="flex flex-wrap items-center justify-center gap-3
             border-b border-white/10 bg-[#222] px-3 py-3">
 
+            {/* Zoom Out */}
             <button
-              disabled={pageNumber <= 1}
-              onClick={() => setPageNumber(p => p - 1)}
-              className="px-3 py-1 border border-[#d8b46a]/50
-              text-[#f3dfaa] disabled:opacity-30"
+              onClick={handleZoomOut}
+              disabled={zoom <= 0.5}
+              aria-label="Zoom out"
+              className="h-9 w-9 border border-[#d8b46a]/50
+              text-lg text-[#f3dfaa] transition
+              hover:bg-[#d8b46a] hover:text-[#350303]
+              disabled:opacity-30"
             >
-              ←
+              −
             </button>
 
+            {/* Zoom Percentage */}
+            <button
+              onClick={handleZoomReset}
+              title="Reset zoom"
+              className="min-w-16 px-2 py-1 text-sm
+              text-white/80 hover:text-[#f3dfaa]"
+            >
+              {Math.round(zoom * 100)}%
+            </button>
+
+            {/* Zoom In */}
+            <button
+              onClick={handleZoomIn}
+              disabled={zoom >= 2.5}
+              aria-label="Zoom in"
+              className="h-9 w-9 border border-[#d8b46a]/50
+              text-lg text-[#f3dfaa] transition
+              hover:bg-[#d8b46a] hover:text-[#350303]
+              disabled:opacity-30"
+            >
+              +
+            </button>
+
+            {/* Divider */}
+            <div className="mx-2 h-6 w-px bg-white/20" />
+
+            {/* Total Pages */}
             <span className="text-sm text-white/80">
-              Page {pageNumber} / {numPages || "--"}
+              {numPages ? `${numPages} Pages` : "Loading..."}
             </span>
-
-            <button
-              disabled={!numPages || pageNumber >= numPages}
-              onClick={() => setPageNumber(p => p + 1)}
-              className="px-3 py-1 border border-[#d8b46a]/50
-              text-[#f3dfaa] disabled:opacity-30"
-            >
-              →
-            </button>
 
           </div>
 
-          {/* PDF Document */}
+          {/* Continuous PDF Document */}
           <div
             ref={pdfContainerRef}
             className="flex-1 min-h-0 overflow-auto p-4
@@ -400,13 +445,25 @@ export default function App() {
                   </div>
                 }
               >
-                <Page
-                  pageNumber={pageNumber}
-                  width={pageWidth}
-                  renderTextLayer
-                  renderAnnotationLayer
-                  className="shadow-2xl"
-                />
+
+                {/* Render every PDF page */}
+                {Array.from(
+                  new Array(numPages || 0),
+                  (_, index) => (
+                    <div
+                      key={`page_${index + 1}`}
+                      className="mb-6 shadow-2xl"
+                    >
+                      <Page
+                        pageNumber={index + 1}
+                        width={pageWidth * zoom}
+                        renderTextLayer
+                        renderAnnotationLayer
+                      />
+                    </div>
+                  )
+                )}
+
               </Document>
             )}
 
