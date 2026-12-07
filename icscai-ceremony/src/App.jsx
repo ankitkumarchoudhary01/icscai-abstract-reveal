@@ -352,8 +352,7 @@ export default function App() {
 
           <p className="mx-auto max-w-xl text-sm md:text-base
             leading-8 text-white/75 font-sans">
-            A glimpse into the future of intelligent systems,
-            computing and artificial intelligence.
+            Celebrating academic milestones and pioneering research in intelligent systems, computing and artificial intelligence.
           </p>
 
           <button
