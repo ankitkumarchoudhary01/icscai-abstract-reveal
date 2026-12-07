@@ -291,7 +291,7 @@ export default function App() {
 
           <p className="mt-6 text-xl md:text-3xl tracking-[2px]
             text-[#e5c47f]">
-            Abstract Revealing Ceremony
+            Conference Souvenir & Book of Abstracts Revealing Ceremony
           </p>
 
           <div className="mx-auto my-8 h-px w-28

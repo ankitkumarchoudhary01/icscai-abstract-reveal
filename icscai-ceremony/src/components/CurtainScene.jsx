@@ -443,7 +443,6 @@ export default function CurtainScene({
       onComplete: () => onOpened?.(),
     });
 
-    timeline.to({}, { duration: 0.35 });
 
     timeline.to(progress.current, {
       value: 1,
