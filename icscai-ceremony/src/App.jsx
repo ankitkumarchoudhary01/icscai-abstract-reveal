@@ -393,10 +393,7 @@ export default function App() {
         </>
       )}
 
-      {/* ------------------------------------------------ */}
       {/* PDF VIEWER */}
-      {/* ------------------------------------------------ */}
-
       {showPDF && (
         <section
           ref={pdfSectionRef}
@@ -476,19 +473,18 @@ export default function App() {
 
           </div>
 
-          {/* ------------------------------------------------ */}
-          {/* FLOATING PDF CONTROLLER */}
-          {/* ------------------------------------------------ */}
+          {/* ------------------------------------------ */}
+          {/* VERTICAL FLOATING PDF CONTROLLER */}
+          {/* ------------------------------------------ */}
 
           <div
             className={`
-              fixed bottom-5 left-1/2 z-[60]
-              -translate-x-1/2
+              fixed top-20 right-3 sm:top-24 sm:right-8 z-[60]
               transition-all duration-500 ease-in-out
               ${
                 controlsVisible
                   ? "opacity-100 translate-y-0 pointer-events-auto"
-                  : "opacity-0 translate-y-8 pointer-events-none"
+                  : "opacity-0 -translate-y-5 pointer-events-none"
               }
             `}
           >
@@ -496,15 +492,14 @@ export default function App() {
             <div
               onPointerMove={showPDFControls}
               className="
-                flex items-center justify-center gap-2 sm:gap-3
-                rounded-full
+                flex flex-col items-center justify-center gap-3
+                rounded-2xl
                 border border-[#d8b46a]/40
                 bg-[#1b1010]/90
                 backdrop-blur-xl
                 shadow-[0_8px_35px_rgba(0,0,0,0.55)]
-                px-3 py-2.5
-                sm:px-6 sm:py-3
-                max-w-[95vw]
+                px-3 py-4
+                sm:px-4 sm:py-5
               "
             >
 
@@ -516,14 +511,14 @@ export default function App() {
                 }}
                 disabled={zoom <= 0.5}
                 aria-label="Zoom out"
+                title="Zoom out"
                 className="
-                  flex h-9 w-9 shrink-0 items-center justify-center
+                  flex h-10 w-10 items-center justify-center
                   rounded-full border border-[#d8b46a]/50
                   text-xl text-[#f3dfaa]
                   transition-all duration-200
                   hover:bg-[#d8b46a] hover:text-[#350303]
-                  active:scale-90
-                  disabled:opacity-30
+                  active:scale-90 disabled:opacity-30
                 "
               >
                 −
@@ -537,7 +532,7 @@ export default function App() {
                 }}
                 title="Reset zoom to 60%"
                 className="
-                  min-w-[45px] text-center
+                  min-w-[48px] text-center
                   text-sm font-semibold tracking-wide
                   text-[#f3dfaa]
                   hover:text-white
@@ -554,29 +549,35 @@ export default function App() {
                 }}
                 disabled={zoom >= 2.5}
                 aria-label="Zoom in"
+                title="Zoom in"
                 className="
-                  flex h-9 w-9 shrink-0 items-center justify-center
+                  flex h-10 w-10 items-center justify-center
                   rounded-full border border-[#d8b46a]/50
                   text-xl text-[#f3dfaa]
                   transition-all duration-200
                   hover:bg-[#d8b46a] hover:text-[#350303]
-                  active:scale-90
-                  disabled:opacity-30
+                  active:scale-90 disabled:opacity-30
                 "
               >
                 +
               </button>
 
               {/* DIVIDER */}
-              <div className="h-6 w-px bg-[#d8b46a]/30" />
+              <div className="h-px w-7 bg-[#d8b46a]/30" />
 
               {/* PAGE COUNT */}
-              <span className="
-                whitespace-nowrap text-[11px] sm:text-sm
+              <div className="
+                flex flex-col items-center gap-1
                 text-white/75
               ">
-                {numPages ? `${numPages} Pages` : "..."}
-              </span>
+                <span className="text-[10px] uppercase tracking-wider">
+                  Pages
+                </span>
+
+                <span className="text-xs font-semibold text-[#f3dfaa]">
+                  {numPages || "..."}
+                </span>
+              </div>
 
             </div>
 
