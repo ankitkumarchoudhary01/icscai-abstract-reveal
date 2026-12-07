@@ -28,6 +28,9 @@ export default function App() {
   // PDF responsive width
   const [pageWidth, setPageWidth] = useState(800);
 
+  // Floating controls visibility
+  const [controlsVisible, setControlsVisible] = useState(true);
+
   const contentRef = useRef(null);
   const headingRef = useRef(null);
   const buttonRef = useRef(null);
@@ -38,7 +41,10 @@ export default function App() {
   // Local PDF asset
   const PDF_URL = "/icscai-2026.pdf";
 
-  // Open curtains
+  // --------------------------------------------------
+  // CURTAIN CONTROLS
+  // --------------------------------------------------
+
   const handleOpenCurtains = useCallback(() => {
     if (opening || opened) return;
     setOpening(true);
@@ -48,7 +54,10 @@ export default function App() {
     setOpened(true);
   }, []);
 
-  // Ceremony entrance animation
+  // --------------------------------------------------
+  // CEREMONY ENTRANCE ANIMATION
+  // --------------------------------------------------
+
   useEffect(() => {
     if (!opened || !contentRef.current) return;
 
@@ -100,7 +109,10 @@ export default function App() {
     return () => ctx.revert();
   }, [opened]);
 
-  // PDF section animation
+  // --------------------------------------------------
+  // PDF SECTION ANIMATION
+  // --------------------------------------------------
+
   useEffect(() => {
     if (!showPDF || !pdfSectionRef.current) return;
 
@@ -136,23 +148,29 @@ export default function App() {
     return () => ctx.revert();
   }, [showPDF]);
 
-  // Reveal PDF
+  // --------------------------------------------------
+  // REVEAL PDF
+  // --------------------------------------------------
+
   const handleRevealPDF = () => {
     if (showPDF) return;
 
     setPdfError("");
     setNumPages(null);
     setZoom(0.6);
+    setControlsVisible(true);
     setShowPDF(true);
   };
 
-  // PDF loading success
+  // --------------------------------------------------
+  // PDF LOADING
+  // --------------------------------------------------
+
   const onDocumentLoadSuccess = ({ numPages }) => {
     setNumPages(numPages);
     setPdfError("");
   };
 
-  // PDF loading error
   const onDocumentLoadError = (error) => {
     console.error("PDF loading error:", error);
 
@@ -161,28 +179,52 @@ export default function App() {
     );
   };
 
-  // Zoom in
+  // --------------------------------------------------
+  // ZOOM CONTROLS
+  // --------------------------------------------------
+
   const handleZoomIn = () => {
     setZoom((prev) => Math.min(prev + 0.1, 2.5));
   };
 
-  // Zoom out
   const handleZoomOut = () => {
     setZoom((prev) => Math.max(prev - 0.1, 0.5));
   };
 
-  // Reset zoom
   const handleZoomReset = () => {
-    setZoom(1);
+    setZoom(0.6);
   };
 
-  // Responsive PDF width
+  // --------------------------------------------------
+  // FLOATING CONTROLLER AUTO HIDE
+  // --------------------------------------------------
+
+  const showPDFControls = useCallback(() => {
+    setControlsVisible(true);
+  }, []);
+
+  useEffect(() => {
+    if (!showPDF || !controlsVisible) return;
+
+    const timeout = setTimeout(() => {
+      setControlsVisible(false);
+    }, 3000);
+
+    return () => clearTimeout(timeout);
+  }, [showPDF, controlsVisible]);
+
+  // --------------------------------------------------
+  // RESPONSIVE PDF WIDTH
+  // --------------------------------------------------
+
   useEffect(() => {
     const container = pdfContainerRef.current;
     if (!container) return;
 
     const observer = new ResizeObserver(([entry]) => {
-      setPageWidth(Math.max(280, entry.contentRect.width - 32));
+      setPageWidth(
+        Math.max(280, entry.contentRect.width - 32)
+      );
     });
 
     observer.observe(container);
@@ -190,7 +232,10 @@ export default function App() {
     return () => observer.disconnect();
   }, [showPDF]);
 
-  // Back to ceremony
+  // --------------------------------------------------
+  // BACK TO CEREMONY
+  // --------------------------------------------------
+
   const handleBack = () => {
     if (!pdfSectionRef.current) return;
 
@@ -228,7 +273,10 @@ export default function App() {
       );
   };
 
-  // Keyboard support
+  // --------------------------------------------------
+  // KEYBOARD SUPPORT
+  // --------------------------------------------------
+
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (
@@ -248,10 +296,14 @@ export default function App() {
     };
   }, [opening, opened, handleOpenCurtains]);
 
+  // --------------------------------------------------
+  // RENDER
+  // --------------------------------------------------
+
   return (
     <main className="relative h-screen w-full overflow-hidden bg-[#260303] text-white">
 
-      {/* Ceremony background */}
+      {/* CEREMONY BACKGROUND */}
       <section
         ref={stageRef}
         className="stage absolute inset-0 z-0 flex items-center justify-center
@@ -263,7 +315,7 @@ export default function App() {
           bg-[radial-gradient(ellipse_at_50%_20%,rgba(225,181,100,0.15),transparent_60%)]"
         />
 
-        {/* Ceremony content */}
+        {/* CEREMONY CONTENT */}
         <div
           ref={contentRef}
           className={`relative z-10 w-full max-w-5xl px-6 text-center
@@ -320,7 +372,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* 3D Curtains */}
+      {/* 3D CURTAINS */}
       {!opened && (
         <>
           <div className="absolute inset-0 z-20" aria-hidden="true">
@@ -341,15 +393,20 @@ export default function App() {
         </>
       )}
 
-      {/* React PDF Viewer */}
+      {/* ------------------------------------------------ */}
+      {/* PDF VIEWER */}
+      {/* ------------------------------------------------ */}
+
       {showPDF && (
         <section
           ref={pdfSectionRef}
+          onPointerMove={showPDFControls}
+          onTouchStart={showPDFControls}
           className="absolute inset-0 z-50 flex flex-col bg-[#171717]"
           style={{ opacity: 0 }}
         >
 
-          {/* Header */}
+          {/* HEADER */}
           <header className="flex min-h-16 items-center justify-between
             gap-3 border-b border-[#d8b46a]/30 bg-[#350505]
             px-4 md:px-8 py-3">
@@ -369,60 +426,11 @@ export default function App() {
 
           </header>
 
-          {/* PDF Toolbar */}
-          <div className="flex flex-wrap items-center justify-center gap-3
-            border-b border-white/10 bg-[#222] px-3 py-3">
-
-            {/* Zoom Out */}
-            <button
-              onClick={handleZoomOut}
-              disabled={zoom <= 0.5}
-              aria-label="Zoom out"
-              className="h-9 w-9 border border-[#d8b46a]/50
-              text-lg text-[#f3dfaa] transition
-              hover:bg-[#d8b46a] hover:text-[#350303]
-              disabled:opacity-30"
-            >
-              −
-            </button>
-
-            {/* Zoom Percentage */}
-            <button
-              onClick={handleZoomReset}
-              title="Reset zoom"
-              className="min-w-16 px-2 py-1 text-sm
-              text-white/80 hover:text-[#f3dfaa]"
-            >
-              {Math.round(zoom * 100)}%
-            </button>
-
-            {/* Zoom In */}
-            <button
-              onClick={handleZoomIn}
-              disabled={zoom >= 2.5}
-              aria-label="Zoom in"
-              className="h-9 w-9 border border-[#d8b46a]/50
-              text-lg text-[#f3dfaa] transition
-              hover:bg-[#d8b46a] hover:text-[#350303]
-              disabled:opacity-30"
-            >
-              +
-            </button>
-
-            {/* Divider */}
-            <div className="mx-2 h-6 w-px bg-white/20" />
-
-            {/* Total Pages */}
-            <span className="text-sm text-white/80">
-              {numPages ? `${numPages} Pages` : "Loading..."}
-            </span>
-
-          </div>
-
-          {/* Continuous PDF Document */}
+          {/* CONTINUOUS PDF DOCUMENT */}
           <div
             ref={pdfContainerRef}
-            className="flex-1 min-h-0 overflow-auto p-4
+            onScroll={showPDFControls}
+            className="flex-1 min-h-0 overflow-auto p-4 pb-28
             flex flex-col items-center bg-[#303030]"
           >
 
@@ -446,7 +454,6 @@ export default function App() {
                 }
               >
 
-                {/* Render every PDF page */}
                 {Array.from(
                   new Array(numPages || 0),
                   (_, index) => (
@@ -466,6 +473,112 @@ export default function App() {
 
               </Document>
             )}
+
+          </div>
+
+          {/* ------------------------------------------------ */}
+          {/* FLOATING PDF CONTROLLER */}
+          {/* ------------------------------------------------ */}
+
+          <div
+            className={`
+              fixed bottom-5 left-1/2 z-[60]
+              -translate-x-1/2
+              transition-all duration-500 ease-in-out
+              ${
+                controlsVisible
+                  ? "opacity-100 translate-y-0 pointer-events-auto"
+                  : "opacity-0 translate-y-8 pointer-events-none"
+              }
+            `}
+          >
+
+            <div
+              onPointerMove={showPDFControls}
+              className="
+                flex items-center justify-center gap-2 sm:gap-3
+                rounded-full
+                border border-[#d8b46a]/40
+                bg-[#1b1010]/90
+                backdrop-blur-xl
+                shadow-[0_8px_35px_rgba(0,0,0,0.55)]
+                px-3 py-2.5
+                sm:px-6 sm:py-3
+                max-w-[95vw]
+              "
+            >
+
+              {/* ZOOM OUT */}
+              <button
+                onClick={() => {
+                  handleZoomOut();
+                  showPDFControls();
+                }}
+                disabled={zoom <= 0.5}
+                aria-label="Zoom out"
+                className="
+                  flex h-9 w-9 shrink-0 items-center justify-center
+                  rounded-full border border-[#d8b46a]/50
+                  text-xl text-[#f3dfaa]
+                  transition-all duration-200
+                  hover:bg-[#d8b46a] hover:text-[#350303]
+                  active:scale-90
+                  disabled:opacity-30
+                "
+              >
+                −
+              </button>
+
+              {/* ZOOM PERCENTAGE */}
+              <button
+                onClick={() => {
+                  handleZoomReset();
+                  showPDFControls();
+                }}
+                title="Reset zoom to 60%"
+                className="
+                  min-w-[45px] text-center
+                  text-sm font-semibold tracking-wide
+                  text-[#f3dfaa]
+                  hover:text-white
+                "
+              >
+                {Math.round(zoom * 100)}%
+              </button>
+
+              {/* ZOOM IN */}
+              <button
+                onClick={() => {
+                  handleZoomIn();
+                  showPDFControls();
+                }}
+                disabled={zoom >= 2.5}
+                aria-label="Zoom in"
+                className="
+                  flex h-9 w-9 shrink-0 items-center justify-center
+                  rounded-full border border-[#d8b46a]/50
+                  text-xl text-[#f3dfaa]
+                  transition-all duration-200
+                  hover:bg-[#d8b46a] hover:text-[#350303]
+                  active:scale-90
+                  disabled:opacity-30
+                "
+              >
+                +
+              </button>
+
+              {/* DIVIDER */}
+              <div className="h-6 w-px bg-[#d8b46a]/30" />
+
+              {/* PAGE COUNT */}
+              <span className="
+                whitespace-nowrap text-[11px] sm:text-sm
+                text-white/75
+              ">
+                {numPages ? `${numPages} Pages` : "..."}
+              </span>
+
+            </div>
 
           </div>
 
