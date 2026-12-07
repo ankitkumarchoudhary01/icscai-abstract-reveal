@@ -30,11 +30,10 @@ function createVelvetTexture() {
 
   if (!ctx) throw new Error("Unable to create velvet texture");
 
-  // Deep burgundy base
   ctx.fillStyle = "#68101f";
   ctx.fillRect(0, 0, size, size);
 
-  // Fine vertical velvet fibers
+  // Vertical velvet fibers
   for (let x = 0; x < size; x += 2) {
     const noise = Math.random() * 20;
     const brightness = 35 + noise;
@@ -50,15 +49,16 @@ function createVelvetTexture() {
     ctx.stroke();
   }
 
-  // Subtle fabric weave
+  // Fabric weave
   for (let y = 0; y < size; y += 4) {
     ctx.fillStyle = `rgba(255, 180, 180, ${
       Math.random() * 0.035
     })`;
+
     ctx.fillRect(0, y, size, 1);
   }
 
-  // Fine fibers and irregular texture variation
+  // Fine fibers
   for (let i = 0; i < 18000; i++) {
     const x = Math.random() * size;
     const y = Math.random() * size;
@@ -68,7 +68,12 @@ function createVelvetTexture() {
         ? "rgba(255,190,190,0.07)"
         : "rgba(15,0,5,0.12)";
 
-    ctx.fillRect(x, y, Math.random() * 2 + 1, Math.random() * 8 + 2);
+    ctx.fillRect(
+      x,
+      y,
+      Math.random() * 2 + 1,
+      Math.random() * 8 + 2
+    );
   }
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -101,14 +106,12 @@ function ClothPanel({ side, progress }) {
 
   // Geometry
   const geometry = useMemo(() => {
-    const geo = new THREE.PlaneGeometry(
+    return new THREE.PlaneGeometry(
       clothWidth,
       clothHeight,
       CLOTH_COLUMNS,
       CLOTH_ROWS
     );
-
-    return geo;
   }, [clothWidth, clothHeight]);
 
   // Velvet texture
@@ -127,7 +130,7 @@ function ClothPanel({ side, progress }) {
     });
 
     world.broadphase = new CANNON.NaiveBroadphase();
-    world.solver.iterations = 14;
+    world.solver.iterations = 12;
     world.solver.tolerance = 0.001;
 
     world.defaultContactMaterial.friction = 0;
@@ -144,9 +147,10 @@ function ClothPanel({ side, progress }) {
           side * clothWidth * 0.5 +
           (u - 0.5) * clothWidth;
 
-        const y = clothHeight * 0.5 - v * clothHeight;
+        const y =
+          clothHeight * 0.5 - v * clothHeight;
 
-        // Natural vertical velvet folds
+        // Natural velvet folds
         const fold =
           Math.sin(u * Math.PI * 10) * 0.035 +
           Math.sin(u * Math.PI * 21 + 0.8) * 0.018 +
@@ -188,7 +192,6 @@ function ClothPanel({ side, progress }) {
       for (let column = 0; column <= CLOTH_COLUMNS; column++) {
         const current = indexOf(column, row);
 
-        // Horizontal constraints
         if (column < CLOTH_COLUMNS) {
           addConstraint(
             current,
@@ -196,7 +199,6 @@ function ClothPanel({ side, progress }) {
           );
         }
 
-        // Vertical constraints
         if (row < CLOTH_ROWS) {
           addConstraint(
             current,
@@ -204,7 +206,6 @@ function ClothPanel({ side, progress }) {
           );
         }
 
-        // Diagonal constraints
         if (
           column < CLOTH_COLUMNS &&
           row < CLOTH_ROWS
@@ -222,7 +223,6 @@ function ClothPanel({ side, progress }) {
           );
         }
 
-        // Bending resistance
         if (column < CLOTH_COLUMNS - 1) {
           addConstraint(
             current,
@@ -284,7 +284,7 @@ function ClothPanel({ side, progress }) {
       1
     );
 
-    // Move top edge smoothly
+    // Move top edge
     for (
       let column = 0;
       column <= CLOTH_COLUMNS;
@@ -296,7 +296,6 @@ function ClothPanel({ side, progress }) {
         side * clothWidth * 0.5 +
         (u - 0.5) * clothWidth;
 
-      // Move panels sufficiently far outward
       const targetX =
         restX + side * openingEase * clothWidth * 1.15;
 
@@ -316,11 +315,7 @@ function ClothPanel({ side, progress }) {
     }
 
     // Gentle fabric movement
-    for (
-      let row = 2;
-      row < CLOTH_ROWS;
-      row += 1
-    ) {
+    for (let row = 2; row < CLOTH_ROWS; row++) {
       for (
         let column = 1;
         column < CLOTH_COLUMNS;
@@ -363,14 +358,10 @@ function ClothPanel({ side, progress }) {
       accumulatorRef.current = 0;
     }
 
-    // Update GPU geometry
+    // Update geometry
     const position = geometryRef.current.attributes.position;
 
-    for (
-      let row = 0;
-      row <= CLOTH_ROWS;
-      row++
-    ) {
+    for (let row = 0; row <= CLOTH_ROWS; row++) {
       for (
         let column = 0;
         column <= CLOTH_COLUMNS;
@@ -439,14 +430,14 @@ export default function CurtainScene({
       return;
     }
 
+    // START IMMEDIATELY - NO INITIAL DELAY
     const timeline = gsap.timeline({
       onComplete: () => onOpened?.(),
     });
 
-
     timeline.to(progress.current, {
       value: 1,
-      duration: 5,
+      duration: 4,
       ease: "power3.inOut",
     });
 
@@ -462,7 +453,7 @@ export default function CurtainScene({
         near: 0.1,
         far: 100,
       }}
-      dpr={[1, 1.75]}
+      dpr={[1, 1.5]}
       gl={{
         alpha: true,
         antialias: true,
