@@ -325,7 +325,7 @@ export default function App() {
 
           <p className="mb-8 text-[10px] md:text-xs tracking-[4px]
             text-[#d8b46a] uppercase font-sans">
-            RIT Roorkee in collaboration with AIT Thailand
+            RIT Roorkee in technical collaboration with AIT Thailand
           </p>
 
           <div className="mx-auto mb-8 h-px w-28
