@@ -342,7 +342,7 @@ export default function App() {
           </h1>
 
           <p className="mt-6 text-xl md:text-3xl tracking-[2px]
-            text-[#e5c47f]">
+            text-[#e5c47f] uppercase">
             Conference Souvenir & Book of Abstracts Revealing Ceremony
           </p>
 
